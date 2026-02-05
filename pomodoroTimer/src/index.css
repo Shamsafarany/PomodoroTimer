@@ -1,0 +1,51 @@
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background-color: #3b1f68; /* deep purple background */
+  color: #ffffff; /* white text */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.timer-container {
+  width: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center; /* center horizontally */
+  background-color: #5b2e9d;
+  border-radius: 16px;
+  padding: 20px 60px;
+}
+
+.timeDisplay {
+  font-size: 6rem;
+  font-weight: 700;
+  margin: 1rem 0 2rem;
+  color: #ffffff;
+  letter-spacing: 3px;
+}
+
+.startBtn {
+  font-size: 1.25rem;
+  padding: 1rem 3rem;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  background-color: #ffffff;
+  color: #9f5cff;
+  font-weight: 600;
+  transition: 0.5s;
+}
+
+.startBtn:hover {
+  background-color: #b77cff;
+  color: #ffffff;
+}
