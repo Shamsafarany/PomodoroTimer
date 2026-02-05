@@ -1,7 +1,9 @@
-import React from "react";
+import React, {useContext} from "react";
 import { FaTree, FaCog, FaSignInAlt, FaUserPlus, FaBars } from "react-icons/fa";
+import { SettingsContext } from "/Users/shamsafarany/Desktop/roadmap/PomodoroTimer/pomodoroTimer/src/Context/settingsContext.js";
 
 function NavBar() {
+  const { toggleSettings } = useContext(SettingsContext);
   return (
     <div className="navBar">
       <div className="title">
@@ -9,7 +11,7 @@ function NavBar() {
         PomoProductive
       </div>
       <div className="buttons">
-        <div className="nav-item">
+        <div className="nav-item" onClick={toggleSettings}>
           <FaCog className="nav-icon" />
           Setting
         </div>
@@ -26,7 +28,7 @@ function NavBar() {
         <FaBars className="hamburger" />
 
         <div className="dropdown">
-          <div className="dropdown-item">
+          <div className="dropdown-item" onClick={toggleSettings}>
             <FaCog className="nav-icon" />
             Setting
           </div>
