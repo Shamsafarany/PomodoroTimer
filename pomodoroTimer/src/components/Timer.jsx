@@ -22,6 +22,64 @@ function Timer() {
     setIsRunning((prev) => !prev);
   };
 
+  const handleModeChange = (newMode) => {
+    setMode(newMode);
+    setIsRunning(false);
+
+    switch (newMode) {
+      case "pomodoro":
+        setTimer(POMODORO_DURATION);
+        break;
+      case "short":
+        setTimer(SHORT_BREAK_DURATION);
+        break;
+      case "long":
+        setTimer(LONG_BREAK_DURATION);
+        break;
+      default:
+        setTimer(POMODORO_DURATION);
+    }
+  };
+
+  useEffect(() => {
+    const previousBodyColor = document.body.style.backgroundColor;
+    const container = document.querySelector(".timer-container");
+    const previousContainerColor = container?.style.backgroundColor;
+
+    let bodyColor;
+    let containerColor;
+
+    switch (mode) {
+      case "pomodoro":
+        bodyColor = "#3b1f68"; // purple
+        containerColor = "#5b2e9d"; // lighter purple
+        break;
+      case "short":
+        bodyColor = "#b33951"; // warm red
+        containerColor = "#d95b72"; // lighter warm red
+        break;
+      case "long":
+        bodyColor = "#1f3c88"; // blue
+        containerColor = "#3057b3"; // lighter blue
+        break;
+      default:
+        bodyColor = "#3b1f68";
+        containerColor = "#5b2e9d";
+    }
+
+    document.body.style.backgroundColor = bodyColor;
+    if (container) {
+      container.style.backgroundColor = containerColor;
+    }
+
+    return () => {
+      document.body.style.backgroundColor = previousBodyColor;
+      if (container) {
+        container.style.backgroundColor = previousContainerColor;
+      }
+    };
+  }, [mode]);
+
   useEffect(() => {
     if (!isRunning) return;
 
@@ -32,12 +90,30 @@ function Timer() {
     return () => clearInterval(interval);
   }, [isRunning]);
 
+  const getModeMessage = () => {
+    switch (mode) {
+      case "pomodoro":
+        return "Time to focus";
+      case "short":
+        return "Take a short break";
+      case "long":
+        return "Enjoy a long break";
+      default:
+        return "";
+    }
+  };
+
   return (
-    <div className="timer-container">
-      <NavButtons/>
-      <h1 className="timeDisplay">{formatTime(timer)}</h1>
-      <button onClick={startTimer} className="startBtn">{isRunning ? "PAUSE" : "START"}</button>
-    </div>
+    <>
+      <div className={`timer-container mode-${mode}`}>
+        <NavButtons mode={mode} onModeChange={handleModeChange} />
+        <h1 className="timeDisplay">{formatTime(timer)}</h1>
+        <button onClick={startTimer} className="startBtn">
+          {isRunning ? "PAUSE" : "START"}
+        </button>
+      </div>
+      <p className="mode-message">{getModeMessage()}</p>
+    </>
   );
 }
 

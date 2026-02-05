@@ -6,7 +6,7 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background-color: #3b1f68; /* deep purple background */
+  background-color: #3b1f68; /* default deep purple background */
   color: #ffffff; /* white text */
   min-height: 100vh;
   display: flex;
@@ -15,14 +15,14 @@ body {
 }
 
 .timer-container {
-  width: 70vh;
+  width: 70vw;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center; /* center horizontally */
+  align-items: center;
   background-color: #5b2e9d;
   border-radius: 16px;
-  padding: 20px 60px;
+  padding: 20px 40px;
 }
 
 .timeDisplay {
@@ -47,5 +47,162 @@ body {
 
 .startBtn:hover {
   background-color: #b77cff;
+  color: #ffffff;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.nav-btn {
+  padding: 0.5rem 1.5rem;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  background-color: #3b1f68; /* purple for all modes by default */
+  color: #ffffff;
+  transition: 0.5s;
+}
+
+/* base hover, will be overridden by mode-specific rules if present */
+.nav-btn:hover {
+  filter: brightness(1.05);
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background-color: #3b1f68; /* deep purple background */
+  color: #ffffff; /* white text */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.timer-container {
+  width: 70vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center; /* center horizontally */
+  background-color: #5b2e9d;
+  border-radius: 16px;
+  padding: 20px 40px;
+}
+
+.timeDisplay {
+  font-size: 6rem;
+  font-weight: 700;
+  margin: 1rem 0 2rem;
+  color: #ffffff;
+  letter-spacing: 3px;
+}
+
+.startBtn {
+  font-size: 1.25rem;
+  padding: 1rem 3rem;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  background-color: #ffffff;
+  color: #9f5cff;
+  font-weight: 600;
+  transition: 0.5s;
+}
+
+.startBtn:hover {
+  background-color: #b77cff;
+  color: #ffffff;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.nav-btn {
+  padding: 0.5rem 1.5rem;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  background-color: #3b1f68;
+  color: #ffffff;
+  transition: 0.5s;
+}
+
+.nav-btn:hover {
+  background-color: #4b2f78;
+}
+
+/* Mode-specific colors for nav buttons and start text */
+.mode-pomodoro .nav-btn {
+  background-color: #3b1f68;
+  color: #ffffff;
+}
+
+.mode-pomodoro .nav-btn:hover {
+  background-color: #4b2f78;
+}
+
+.mode-pomodoro .startBtn {
+  color: #9f5cff;
+}
+
+.mode-pomodoro .startBtn:hover {
+  background-color: #9f5cff;
+  color: #3b1f68;
+}
+
+.mode-short .nav-btn {
+  background-color: #b33951;
+  color: #ffffff;
+}
+
+.mode-short .nav-btn:hover {
+  background-color: #d95b72;
+}
+
+.mode-short .startBtn {
+  color: #b33951;
+}
+
+.mode-short .startBtn:hover {
+  background-color: #b33951;
+  color: #ffffff;
+}
+
+.mode-long .nav-btn {
+  background-color: #1f3c88;
+  color: #ffffff;
+}
+
+.mode-long .nav-btn:hover {
+  background-color: #3057b3;
+}
+
+.mode-long .startBtn {
+  color: #1f3c88;
+}
+
+.mode-long .startBtn:hover {
+  background-color: #1f3c88;
+  color: #ffffff;
+}
+
+.mode-message {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 500;
   color: #ffffff;
 }
