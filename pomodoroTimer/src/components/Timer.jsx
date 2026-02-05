@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import NavButtons from "./NavButtons";
+import SessionTracker from "./SessionTracker";
+import EditTime from "./EditTime";
 
 const POMODORO_DURATION = 25 * 60; // seconds
 const SHORT_BREAK_DURATION = 5 * 60;
@@ -9,6 +11,7 @@ function Timer() {
   const [timer, setTimer] = useState(POMODORO_DURATION);
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState("pomodoro");
+  const [completedPomodoros, setCompletedPomodoros] = useState(0);
 
   const formatTime = (totalSeconds) => {
     const minutes = Math.floor(totalSeconds / 60);
@@ -84,11 +87,20 @@ function Timer() {
     if (!isRunning) return;
 
     const interval = setInterval(() => {
-      setTimer((prev) => (prev > 0 ? prev - 1 : 0));
+      setTimer((prev) => {
+        if (prev <= 1) {
+          if (mode === "pomodoro") {
+            setCompletedPomodoros((count) => count + 1);
+          }
+          setIsRunning(false); // stop when timer hits zero
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isRunning]);
+  }, [isRunning, mode]);
 
   const getModeMessage = () => {
     switch (mode) {
@@ -107,12 +119,19 @@ function Timer() {
     <>
       <div className={`timer-container mode-${mode}`}>
         <NavButtons mode={mode} onModeChange={handleModeChange} />
+        <EditTime
+          pomodoroMinutes={POMODORO_DURATION / 60}
+          shortBreakMinutes={SHORT_BREAK_DURATION / 60}
+          longBreakMinutes={LONG_BREAK_DURATION / 60}
+          onChange={() => {}}
+        />
         <h1 className="timeDisplay">{formatTime(timer)}</h1>
         <button onClick={startTimer} className="startBtn">
           {isRunning ? "PAUSE" : "START"}
         </button>
       </div>
       <p className="mode-message">{getModeMessage()}</p>
+      <SessionTracker completedPomodoros={completedPomodoros} />
     </>
   );
 }
