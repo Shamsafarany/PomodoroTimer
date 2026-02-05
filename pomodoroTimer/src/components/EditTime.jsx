@@ -6,10 +6,9 @@ function EditTime({
   longBreakMinutes,
   onChange,
 }) {
+
   return (
-    <div className="edit-time">
-      {/* Controls to edit durations will go here */}
-    </div>
+    <></>
   );
 }
 
