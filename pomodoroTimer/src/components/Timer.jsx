@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import NavButtons from "./NavButtons";
 import SessionTracker from "./SessionTracker";
 import EditTime from "./EditTime";
+import NavBar from "./NavBar";
 
 const POMODORO_DURATION = 25 * 60; // seconds
 const SHORT_BREAK_DURATION = 5 * 60;
@@ -48,29 +49,53 @@ function Timer() {
     const previousBodyColor = document.body.style.backgroundColor;
     const container = document.querySelector(".timer-container");
     const previousContainerColor = container?.style.backgroundColor;
+    const navBar = document.querySelector(".navBar");
 
-    let bodyColor;
-    let containerColor;
+    let bodyColor, containerColor, barColor, buttonColor, buttonHoverColor;
 
     switch (mode) {
       case "pomodoro":
-        bodyColor = "#3b1f68"; // purple
-        containerColor = "#5b2e9d"; // lighter purple
+        bodyColor = "#3b1f68";
+        containerColor = "#5b2e9d";
+        barColor = "#3b1f68";
+        buttonColor = "#5b2e9d";
+        buttonHoverColor = "#4b2f78";
         break;
       case "short":
-        bodyColor = "#b33951"; // warm red
-        containerColor = "#d95b72"; // lighter warm red
+        bodyColor = "#b33951";
+        containerColor = "#d95b72";
+        barColor = "#b33951";
+        buttonColor = "#d95b72";
+        buttonHoverColor = "#b33951";
         break;
       case "long":
-        bodyColor = "#1f3c88"; // blue
-        containerColor = "#3057b3"; // lighter blue
+        bodyColor = "#1f3c88";
+        containerColor = "#3057b3";
+        barColor = "#1f3c88";
+        buttonColor = "#3057b3";
+        buttonHoverColor = "#1f3c88";
         break;
       default:
         bodyColor = "#3b1f68";
         containerColor = "#5b2e9d";
+        barColor = "#3b1f68";
+        buttonColor = "#5b2e9d";
+        buttonHoverColor = "#4b2f78";
     }
 
+    const navItems = document.querySelectorAll(".nav-item");
+    navItems.forEach((item) => {
+      item.style.backgroundColor = buttonColor;
+      item.onmouseenter = () => {
+        item.style.backgroundColor = buttonHoverColor;
+      };
+      item.onmouseleave = () => {
+        item.style.backgroundColor = buttonColor;
+      };
+    });
+
     document.body.style.backgroundColor = bodyColor;
+    navBar.style.backgroundColor = barColor;   
     if (container) {
       container.style.backgroundColor = containerColor;
     }
@@ -117,6 +142,7 @@ function Timer() {
 
   return (
     <>
+      <NavBar/>
       <div className={`timer-container mode-${mode}`}>
         <NavButtons mode={mode} onModeChange={handleModeChange} />
         <EditTime
