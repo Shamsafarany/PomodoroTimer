@@ -3,7 +3,7 @@ import NavButtons from "./NavButtons";
 import SessionTracker from "./SessionTracker";
 import EditTime from "./EditTime";
 import NavBar from "./NavBar";
-import { SettingsContext } from "/Users/shamsafarany/Desktop/roadmap/PomodoroTimer/pomodoroTimer/src/Context/settingsContext.js";
+import { SettingsContext } from "../Context/settingsContext.js";
 
 function Timer() {
   const [POMODORO_DURATION, setPomodoroDuration] = useState(25 * 60);
@@ -197,21 +197,50 @@ function Timer() {
     <>
       <SettingsContext.Provider value={{ showSettings, toggleSettings }}>
         <NavBar />
-        <div className={`timer-container mode-${mode}`}>
-          <NavButtons mode={mode} onModeChange={handleModeChange} />
+        <main
+          className={`timer-container mode-${mode}`}
+          role="main"
+          aria-label="Pomodoro Timer"
+        >
+          <NavButtons
+            mode={mode}
+            onModeChange={handleModeChange}
+            aria-label="Timer mode selection"
+          />
           <EditTime
             pomodoroMinutes={POMODORO_DURATION / 60}
             shortBreakMinutes={SHORT_BREAK_DURATION / 60}
             longBreakMinutes={LONG_BREAK_DURATION / 60}
             onChange={handleCustomTimeChange}
+            aria-label="Timer duration settings"
           />
-          <h1 className="timeDisplay">{formatTime(timer)}</h1>
-          <button onClick={startTimer} className="startBtn">
+          <h1
+            className="timeDisplay"
+            aria-label={`${formatTime(timer)} remaining`}
+          >
+            {formatTime(timer)}
+          </h1>
+          <button
+            onClick={startTimer}
+            className="startBtn"
+            onKeyDown={(e) => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                startTimer(); // This toggles!
+              }
+            }}
+            aria-label={isRunning ? "Pause timer" : "Start timer"}
+          >
             {isRunning ? "PAUSE" : "START"}
           </button>
-        </div>
-        <p className="mode-message">{getModeMessage()}</p>
-        <SessionTracker completedPomodoros={completedPomodoros} />
+        </main>
+        <p className="mode-message" aria-live="polite" role="status">
+          {getModeMessage()}
+        </p>
+        <SessionTracker
+          completedPomodoros={completedPomodoros}
+          aria-label="Session progress tracker"
+        />
       </SettingsContext.Provider>
     </>
   );

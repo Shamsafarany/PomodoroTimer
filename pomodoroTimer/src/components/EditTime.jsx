@@ -1,4 +1,4 @@
-import { SettingsContext } from "/Users/shamsafarany/Desktop/roadmap/PomodoroTimer/pomodoroTimer/src/Context/settingsContext.js";
+import { SettingsContext } from "../Context/settingsContext.js";
 import React, { useContext, useState } from "react";
 
 function EditTime({
@@ -7,12 +7,12 @@ function EditTime({
   longBreakMinutes,
   onChange,
 }) {
-  const { showSettings } = useContext(SettingsContext);
-  const { toggleSettings } = useContext(SettingsContext);
+  const { showSettings, toggleSettings } = useContext(SettingsContext);
 
   const [pomodoro, setPomodoro] = useState(pomodoroMinutes);
   const [shortBreak, setShortBreak] = useState(shortBreakMinutes);
   const [longBreak, setLongBreak] = useState(longBreakMinutes);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onChange({ pomodoro, shortBreak, longBreak });
