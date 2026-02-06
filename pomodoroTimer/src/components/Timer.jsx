@@ -1,18 +1,28 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import NavButtons from "./NavButtons";
 import SessionTracker from "./SessionTracker";
 import EditTime from "./EditTime";
 import NavBar from "./NavBar";
-
-const POMODORO_DURATION = 25 * 60; // seconds
-const SHORT_BREAK_DURATION = 5 * 60;
-const LONG_BREAK_DURATION = 15 * 60;
+import { SettingsContext } from "../Context/settingsContext.js";
+import alarmSound from "../assets/alarm.wav";
 
 function Timer() {
+  const [POMODORO_DURATION, setPomodoroDuration] = useState(25 * 60);
+  const [SHORT_BREAK_DURATION, setShortBreakDuration] = useState(5 * 60);
+  const [LONG_BREAK_DURATION, setLongBreakDuration] = useState(15 * 60);
   const [timer, setTimer] = useState(POMODORO_DURATION);
+
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState("pomodoro");
   const [completedPomodoros, setCompletedPomodoros] = useState(0);
+  const pomodoroCountRef = useRef(0);
+
+  const alarmRef = useRef(new Audio(alarmSound));
+
+  const [showSettings, setShowSettings] = useState(false);
+  const toggleSettings = () => {
+    setShowSettings((prev) => !prev);
+  };
 
   const formatTime = (totalSeconds) => {
     const minutes = Math.floor(totalSeconds / 60);
@@ -27,9 +37,8 @@ function Timer() {
   };
 
   const handleModeChange = (newMode) => {
-    setMode(newMode);
-    setIsRunning(false);
-
+    setMode(newMode); 
+    setIsRunning(false); 
     switch (newMode) {
       case "pomodoro":
         setTimer(POMODORO_DURATION);
@@ -50,8 +59,15 @@ function Timer() {
     const container = document.querySelector(".timer-container");
     const previousContainerColor = container?.style.backgroundColor;
     const navBar = document.querySelector(".navBar");
+    const saveBtn = document.querySelector(".save-btn");
 
-    let bodyColor, containerColor, barColor, buttonColor, buttonHoverColor;
+    let bodyColor,
+      containerColor,
+      barColor,
+      buttonColor,
+      buttonHoverColor,
+      saveBtnColor,
+      saveBtnHoverColor;
 
     switch (mode) {
       case "pomodoro":
@@ -60,6 +76,8 @@ function Timer() {
         barColor = "#3b1f68";
         buttonColor = "#5b2e9d";
         buttonHoverColor = "#4b2f78";
+        saveBtnColor = "#5b2e9d";
+        saveBtnHoverColor = "#4b2f78";
         break;
       case "short":
         bodyColor = "#b33951";
@@ -67,6 +85,8 @@ function Timer() {
         barColor = "#b33951";
         buttonColor = "#d95b72";
         buttonHoverColor = "#b33951";
+        saveBtnColor = "#d95b72";
+        saveBtnHoverColor = "#b33951";
         break;
       case "long":
         bodyColor = "#1f3c88";
@@ -74,6 +94,8 @@ function Timer() {
         barColor = "#1f3c88";
         buttonColor = "#3057b3";
         buttonHoverColor = "#1f3c88";
+        saveBtnColor = "#3057b3";
+        saveBtnHoverColor = "#1f3c88";
         break;
       default:
         bodyColor = "#3b1f68";
@@ -81,6 +103,8 @@ function Timer() {
         barColor = "#3b1f68";
         buttonColor = "#5b2e9d";
         buttonHoverColor = "#4b2f78";
+        saveBtnColor = "#5b2e9d";
+        saveBtnHoverColor = "#4b2f78";
     }
 
     const navItems = document.querySelectorAll(".nav-item");
@@ -95,7 +119,11 @@ function Timer() {
     });
 
     document.body.style.backgroundColor = bodyColor;
-    navBar.style.backgroundColor = barColor;   
+    navBar.style.backgroundColor = barColor;
+    if (saveBtn) {
+      saveBtn.style.color = saveBtnColor;
+    }
+
     if (container) {
       container.style.backgroundColor = containerColor;
     }
@@ -106,26 +134,46 @@ function Timer() {
         container.style.backgroundColor = previousContainerColor;
       }
     };
-  }, [mode]);
+  }, [mode, showSettings]);
 
   useEffect(() => {
     if (!isRunning) return;
-
     const interval = setInterval(() => {
       setTimer((prev) => {
-        if (prev <= 1) {
-          if (mode === "pomodoro") {
-            setCompletedPomodoros((count) => count + 1);
-          }
-          setIsRunning(false); // stop when timer hits zero
-          return 0;
-        }
+        if (prev <= 0) return 0;
         return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(interval);
-  }, [isRunning, mode]);
+  }, [isRunning]);
+
+  useEffect(() => {
+    if (timer !== 0) return;
+    setIsRunning(false);
+    alarmRef.current.currentTime = 0;
+    alarmRef.current.play();
+
+    if (mode === "pomodoro") {
+      pomodoroCountRef.current += 1;
+      const newCount = pomodoroCountRef.current;
+      setCompletedPomodoros(newCount);
+
+      const isLongBreak = newCount % 4 === 0;
+
+      if (isLongBreak) {
+        setMode("long");
+        setTimer(LONG_BREAK_DURATION);
+      } else {
+        setMode("short");
+        setTimer(SHORT_BREAK_DURATION);
+      }
+    }
+
+    if (mode === "short" || mode === "long") {
+      setMode("pomodoro");
+      setTimer(POMODORO_DURATION);
+    }
+  }, [timer]);
 
   const getModeMessage = () => {
     switch (mode) {
@@ -140,24 +188,68 @@ function Timer() {
     }
   };
 
+  function handleCustomTimeChange({ pomodoro, shortBreak, longBreak }) {
+    setPomodoroDuration(pomodoro * 60);
+    setShortBreakDuration(shortBreak * 60);
+    setLongBreakDuration(longBreak * 60);
+    if (mode === "pomodoro") {
+      setTimer(pomodoro * 60);
+    } else if (mode === "short") {
+      setTimer(shortBreak * 60);
+    } else if (mode === "long") {
+      setTimer(longBreak * 60);
+    }
+  }
+
   return (
     <>
-      <NavBar/>
-      <div className={`timer-container mode-${mode}`}>
-        <NavButtons mode={mode} onModeChange={handleModeChange} />
-        <EditTime
-          pomodoroMinutes={POMODORO_DURATION / 60}
-          shortBreakMinutes={SHORT_BREAK_DURATION / 60}
-          longBreakMinutes={LONG_BREAK_DURATION / 60}
-          onChange={() => {}}
+      <SettingsContext.Provider value={{ showSettings, toggleSettings }}>
+        <NavBar />
+        <main
+          className={`timer-container mode-${mode}`}
+          role="main"
+          aria-label="Pomodoro Timer"
+        >
+          <NavButtons
+            mode={mode}
+            onModeChange={handleModeChange}
+            aria-label="Timer mode selection"
+          />
+          <EditTime
+            pomodoroMinutes={POMODORO_DURATION / 60}
+            shortBreakMinutes={SHORT_BREAK_DURATION / 60}
+            longBreakMinutes={LONG_BREAK_DURATION / 60}
+            onChange={handleCustomTimeChange}
+            aria-label="Timer duration settings"
+          />
+          <h1
+            className="timeDisplay"
+            aria-label={`${formatTime(timer)} remaining`}
+          >
+            {formatTime(timer)}
+          </h1>
+          <button
+            onClick={startTimer}
+            className="startBtn"
+            onKeyDown={(e) => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                startTimer(); // This toggles!
+              }
+            }}
+            aria-label={isRunning ? "Pause timer" : "Start timer"}
+          >
+            {isRunning ? "PAUSE" : "START"}
+          </button>
+        </main>
+        <p className="mode-message" aria-live="polite" role="status">
+          {getModeMessage()}
+        </p>
+        <SessionTracker
+          completedPomodoros={completedPomodoros}
+          aria-label="Session progress tracker"
         />
-        <h1 className="timeDisplay">{formatTime(timer)}</h1>
-        <button onClick={startTimer} className="startBtn">
-          {isRunning ? "PAUSE" : "START"}
-        </button>
-      </div>
-      <p className="mode-message">{getModeMessage()}</p>
-      <SessionTracker completedPomodoros={completedPomodoros} />
+      </SettingsContext.Provider>
     </>
   );
 }

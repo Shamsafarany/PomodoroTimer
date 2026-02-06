@@ -1,16 +1,56 @@
-# React + Vite
+# ⏱️ Customizable & Accessible Pomodoro Timer (React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A fully customizable Pomodoro timer built with React, featuring automatic mode switching, long‑break cycles, keyboard navigation, ARIA accessibility, and optional alarm sounds.  
+Designed for focus, simplicity, and inclusivity.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Features
 
-## React Compiler
+### 🎯 Core Timer Logic
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Pomodoro → Short Break → Pomodoro
+- Long Break every 4 cycles
+- Automatic mode switching
+- Timer resets correctly based on the active mode
+- Optional alarm sound when a session ends
 
-## Expanding the ESLint configuration
+### ⚙️ Customization
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Set custom durations for:
+  - Pomodoro
+  - Short Break
+  - Long Break
+- Settings panel with form validation
+- Timer updates only for the active mode
+
+### 🔊 Alarm Support
+
+- Alarm sound when the timer reaches zero
+- uses `useRef`
+- Prevents double‑playing or overlapping audio
+
+### Extra Features
+
+- Sign in and Register
+- Accessability: aria-labels and key nav
+- useContext and useRef
+
+---
+
+## 🧩 Tech Stack
+
+- **React** (Hooks)
+- **CSS** for styling
+- **ARIA** for accessibility
+- **Audio API** for alarm playback
+
+---
+
+## 📦 Installation
+
+```bash
+git clone <your-repo-url>
+cd pomodoro-timer
+npm install
+npm start
