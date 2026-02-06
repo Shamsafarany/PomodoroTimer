@@ -7,6 +7,10 @@ Designed for focus, simplicity, and inclusivity.
 
 ## 🚀 Features
 
+## Project Link
+
+- https://roadmap.sh/projects/pomodoro-timer
+
 ### 🎯 Core Timer Logic
 
 - Pomodoro → Short Break → Pomodoro
