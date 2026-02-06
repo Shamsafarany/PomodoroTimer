@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import NavButtons from "./NavButtons";
 import SessionTracker from "./SessionTracker";
 import EditTime from "./EditTime";
 import NavBar from "./NavBar";
 import { SettingsContext } from "../Context/settingsContext.js";
+import alarmSound from "../assets/alarm.wav";
 
 function Timer() {
   const [POMODORO_DURATION, setPomodoroDuration] = useState(25 * 60);
@@ -14,6 +15,9 @@ function Timer() {
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState("pomodoro");
   const [completedPomodoros, setCompletedPomodoros] = useState(0);
+  const pomodoroCountRef = useRef(0);
+
+  const alarmRef = useRef(new Audio(alarmSound));
 
   const [showSettings, setShowSettings] = useState(false);
   const toggleSettings = () => {
@@ -33,9 +37,8 @@ function Timer() {
   };
 
   const handleModeChange = (newMode) => {
-    setMode(newMode);
-    setIsRunning(false);
-
+    setMode(newMode); 
+    setIsRunning(false); 
     switch (newMode) {
       case "pomodoro":
         setTimer(POMODORO_DURATION);
@@ -135,37 +138,42 @@ function Timer() {
 
   useEffect(() => {
     if (!isRunning) return;
-
     const interval = setInterval(() => {
       setTimer((prev) => {
-        if (prev <= 1) {
-          if (mode === "pomodoro") {
-            setCompletedPomodoros((c) => c + 1);
-            if ((completedPomodoros + 1) % 4 === 0) {
-              setMode("long");
-              setIsRunning(false);
-              return LONG_BREAK_DURATION;
-            }
-            setMode("short");
-            return SHORT_BREAK_DURATION;
-          }
-          if (mode === "short") {
-            setMode("pomodoro");
-            setIsRunning(false);
-            return POMODORO_DURATION;
-          }
-          if (mode === "long") {
-            setMode("pomodoro");
-            setIsRunning(false);
-            return POMODORO_DURATION;
-          }
-        }
+        if (prev <= 0) return 0;
         return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(interval);
-  }, [isRunning, mode]);
+  }, [isRunning]);
+
+  useEffect(() => {
+    if (timer !== 0) return;
+    setIsRunning(false);
+    alarmRef.current.currentTime = 0;
+    alarmRef.current.play();
+
+    if (mode === "pomodoro") {
+      pomodoroCountRef.current += 1;
+      const newCount = pomodoroCountRef.current;
+      setCompletedPomodoros(newCount);
+
+      const isLongBreak = newCount % 4 === 0;
+
+      if (isLongBreak) {
+        setMode("long");
+        setTimer(LONG_BREAK_DURATION);
+      } else {
+        setMode("short");
+        setTimer(SHORT_BREAK_DURATION);
+      }
+    }
+
+    if (mode === "short" || mode === "long") {
+      setMode("pomodoro");
+      setTimer(POMODORO_DURATION);
+    }
+  }, [timer]);
 
   const getModeMessage = () => {
     switch (mode) {

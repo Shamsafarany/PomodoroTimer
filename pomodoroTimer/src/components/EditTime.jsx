@@ -20,9 +20,28 @@ function EditTime({
   };
   return (
     <>
-      <div className={`edit-time ${showSettings ? "visible" : ""}`}>
+      <div
+        className={`edit-time ${showSettings ? "visible" : ""}`}
+        aria-label="Timer settings"
+        aria-describedby="settings-description"
+        tabIndex={-1}
+      >
         {showSettings && (
-          <form className="edit-form" onSubmit={handleSubmit}>
+          <form
+            className="edit-form"
+            onSubmit={handleSubmit}
+            role="form"
+            aria-label="Edit timer durations"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                toggleSettings();
+              }
+              if (e.key === "Enter") {
+                handleSubmit(e);
+              }
+            }}
+          >
             <label>
               Pomodoro (minutes)
               <input
@@ -30,6 +49,7 @@ function EditTime({
                 value={pomodoro}
                 onChange={(e) => setPomodoro(Number(e.target.value))}
                 min="1"
+                autoFocus={showSettings}
               />
             </label>
 
@@ -53,7 +73,7 @@ function EditTime({
               />
             </label>
 
-            <button type="submit" className="save-btn" onSubmit={handleSubmit}>
+            <button type="submit" className="save-btn" onSubmit={handleSubmit} aria-label="submit">
               Save
             </button>
           </form>
